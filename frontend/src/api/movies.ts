@@ -19,6 +19,8 @@ export const searchMovies = async (query: string, page = 1) => {
 }
 
 export const getMovieDetails = async (id: number) => {
-  const { data } = await api.get<MovieDetails>(`/movie/${id}`)
+  const { data } = await api.get<MovieDetails>(`/movie/${id}`, {
+    params: { append_to_response: 'credits,videos' },
+  })
   return data
 }
