@@ -1,0 +1,5 @@
+# Secrets for docker compose
+.env
+
+# Local Claude Code settings
+.claude/settings.local.json

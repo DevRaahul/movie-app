@@ -2,11 +2,10 @@ import { Link } from 'react-router-dom'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { IMAGE_BASE, type Movie } from '@/types/movie'
-import type { WatchlistItem } from '@/api/watchlist'
+import type { Movie } from '@/types/movie'
 
 interface MovieCardProps {
-  movie: Movie | WatchlistItem
+  movie: Movie
   action?: React.ReactNode // optional extra button (e.g. "Remove" on the watchlist page)
 }
 
@@ -14,9 +13,9 @@ export function MovieCard({ movie, action }: MovieCardProps) {
   return (
     <Card className="group gap-0 overflow-hidden p-0 transition-transform hover:scale-[1.03]">
       <Link to={`/movie/${movie.id}`} className="block">
-        {movie.poster_path ? (
+        {movie.poster_url ? (
           <img
-            src={IMAGE_BASE + movie.poster_path}
+            src={movie.poster_url}
             alt={movie.title}
             className="aspect-[2/3] w-full object-cover"
             loading="lazy"

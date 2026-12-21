@@ -7,20 +7,22 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export default function WatchlistPage() {
   useDocumentTitle('My Watchlist')
-  const { data, isPending } = useWatchlist()
+  const { data, isPending, isError, error } = useWatchlist()
   const remove = useRemoveFromWatchlist()
 
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">My Watchlist</h1>
 
-      {isPending ? (
+      {isError ? (
+        <p className="text-destructive">{error.message}</p>
+      ) : isPending ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
             <MovieCardSkeleton key={i} />
           ))}
         </div>
-      ) : !data?.length ? (
+      ) : !data.length ? (
         <div className="flex flex-col items-center gap-4 py-20 text-center">
           <Bookmark className="size-12 text-muted-foreground" />
           <p className="text-lg">Your watchlist is empty.</p>
