@@ -1,12 +1,14 @@
 package com.movieapp.dto;
 
-/** One movie in a list (popular, trending, search results). */
+import java.time.LocalDate;
+
+/** One movie in a list (popular, new releases, search results). */
 public record MovieDto(
         Long id,
         String title,
         String overview,
-        String posterPath,
-        String backdropPath,
-        String releaseDate,
-        Double voteAverage) {
+        String posterUrl,
+        String backdropUrl,
+        LocalDate releaseDate,
+        double voteAverage) {
 }

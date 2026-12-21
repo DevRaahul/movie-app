@@ -1,13 +1,14 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Clock, Play, Star } from 'lucide-react'
+import { ArrowLeft, Clock, Pencil, Play, Star } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { WatchlistButton } from '@/components/movies/WatchlistButton'
+import { ReviewsSection } from '@/components/reviews/ReviewsSection'
+import { useAuth } from '@/hooks/useAuth'
 import { useMovieDetails } from '@/hooks/useMovies'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { BACKDROP_BASE, IMAGE_BASE, PROFILE_BASE } from '@/types/movie'
 
 const formatRuntime = (min: number) => `${Math.floor(min / 60)}h ${min % 60}m`
 
@@ -15,6 +16,7 @@ export default function MovieDetailsPage() {
   const { id } = useParams()
   const movieId = Number(id)
   const { data: movie, isPending, isError, error } = useMovieDetails(movieId)
+  const { isAdmin } = useAuth()
 
   useDocumentTitle(movie?.title)
 
@@ -40,10 +42,7 @@ export default function MovieDetailsPage() {
     )
   }
 
-  const trailer =
-    movie.videos.results.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official) ??
-    movie.videos.results.find((v) => v.site === 'YouTube' && v.type === 'Trailer')
-  const cast = movie.credits.cast.slice(0, 10)
+  const cast = movie.cast
 
   return (
     <div className="space-y-10">
@@ -53,9 +52,9 @@ export default function MovieDetailsPage() {
 
       {/* Header */}
       <section className="relative overflow-hidden rounded-2xl">
-        {movie.backdrop_path && (
+        {movie.backdrop_url && (
           <img
-            src={BACKDROP_BASE + movie.backdrop_path}
+            src={movie.backdrop_url}
             alt=""
             className="absolute inset-0 size-full object-cover opacity-30"
           />
@@ -63,9 +62,9 @@ export default function MovieDetailsPage() {
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
 
         <div className="relative flex flex-col gap-8 p-6 md:flex-row md:p-10">
-          {movie.poster_path && (
+          {movie.poster_url && (
             <img
-              src={IMAGE_BASE + movie.poster_path}
+              src={movie.poster_url}
               alt={movie.title}
               className="w-48 shrink-0 self-start rounded-xl shadow-2xl md:w-64"
             />
@@ -75,7 +74,7 @@ export default function MovieDetailsPage() {
             <h1 className="text-3xl font-bold md:text-4xl">
               {movie.title}{' '}
               <span className="font-normal text-muted-foreground">
-                ({movie.release_date?.slice(0, 4)})
+                {movie.release_date && `(${movie.release_date.slice(0, 4)})`}
               </span>
             </h1>
             {movie.tagline && <p className="italic text-muted-foreground">{movie.tagline}</p>}
@@ -109,7 +108,14 @@ export default function MovieDetailsPage() {
 
             <div className="flex flex-wrap gap-3 pt-2">
               <WatchlistButton movie={movie} />
-              {trailer && (
+              {isAdmin && (
+                <Button asChild variant="outline">
+                  <Link to={`/admin/movies/${movie.id}/edit`}>
+                    <Pencil /> Edit movie
+                  </Link>
+                </Button>
+              )}
+              {movie.trailer_key && (
                 <Dialog>
                   <DialogTrigger asChild>
                     <Button variant="outline">
@@ -117,12 +123,12 @@ export default function MovieDetailsPage() {
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-4xl p-0 sm:max-w-4xl">
-                    <DialogTitle className="sr-only">{trailer.name}</DialogTitle>
+                    <DialogTitle className="sr-only">{movie.title} trailer</DialogTitle>
                     <div className="aspect-video">
                       <iframe
                         className="size-full rounded-lg"
-                        src={`https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1`}
-                        title={trailer.name}
+                        src={`https://www.youtube-nocookie.com/embed/${movie.trailer_key}?autoplay=1`}
+                        title={`${movie.title} trailer`}
                         allow="autoplay; encrypted-media; picture-in-picture"
                         allowFullScreen
                       />
@@ -142,9 +148,9 @@ export default function MovieDetailsPage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
             {cast.map((person) => (
               <div key={person.id} className="overflow-hidden rounded-xl border bg-card">
-                {person.profile_path ? (
+                {person.profile_url ? (
                   <img
-                    src={PROFILE_BASE + person.profile_path}
+                    src={person.profile_url}
                     alt={person.name}
                     className="aspect-[2/3] w-full object-cover"
                     loading="lazy"
@@ -161,6 +167,8 @@ export default function MovieDetailsPage() {
           </div>
         </section>
       )}
+
+      <ReviewsSection movieId={movie.id} />
     </div>
   )
 }
